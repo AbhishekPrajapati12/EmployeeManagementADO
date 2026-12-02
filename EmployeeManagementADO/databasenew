@@ -1,0 +1,108 @@
+CREATE DATABASE EmployeeDB;
+GO
+
+USE EmployeeDB;
+GO
+
+CREATE TABLE Department
+(
+    DepartmentId INT IDENTITY(1,1) PRIMARY KEY,
+    DepartmentName VARCHAR(50)
+);
+
+INSERT INTO Department VALUES
+('Admin'), ('HR'), ('IT'), ('Sales'), ('Accounts');
+
+CREATE TABLE Employee
+(
+    EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
+    Name VARCHAR(100),
+    Gender VARCHAR(10),
+    DepartmentId INT,
+    State VARCHAR(50),
+    City VARCHAR(50),
+    Salary DECIMAL(12,2),
+
+    FOREIGN KEY (DepartmentId)
+    REFERENCES Department(DepartmentId)
+);
+GO
+
+-- 1. Get Departments
+CREATE PROCEDURE sp_GetDepartments
+AS
+BEGIN
+    SELECT * FROM Department;
+END
+GO
+
+-- 2. Get Employees and Search
+CREATE PROCEDURE sp_GetEmployees
+    @Search VARCHAR(100) = ''
+AS
+BEGIN
+    SELECT E.*, D.DepartmentName
+    FROM Employee E
+    INNER JOIN Department D
+    ON E.DepartmentId = D.DepartmentId
+    WHERE E.Name LIKE '%' + @Search + '%'
+    ORDER BY E.EmployeeId DESC;
+END
+GO
+
+-- 3. Get Employee By ID
+CREATE PROCEDURE sp_GetEmployeeById
+    @EmployeeId INT
+AS
+BEGIN
+    SELECT * FROM Employee
+    WHERE EmployeeId = @EmployeeId;
+END
+GO
+
+-- 4. Add Employee
+CREATE PROCEDURE sp_AddEmployee
+    @Name VARCHAR(100),
+    @Gender VARCHAR(10),
+    @DepartmentId INT,
+    @State VARCHAR(50),
+    @City VARCHAR(50),
+    @Salary DECIMAL(12,2)
+AS
+BEGIN
+    INSERT INTO Employee
+    VALUES (@Name, @Gender, @DepartmentId, @State, @City, @Salary);
+END
+GO
+
+-- 5. Update Employee
+CREATE PROCEDURE sp_UpdateEmployee
+    @EmployeeId INT,
+    @Name VARCHAR(100),
+    @Gender VARCHAR(10),
+    @DepartmentId INT,
+    @State VARCHAR(50),
+    @City VARCHAR(50),
+    @Salary DECIMAL(12,2)
+AS
+BEGIN
+    UPDATE Employee
+    SET Name=@Name,
+        Gender=@Gender,
+        DepartmentId=@DepartmentId,
+        State=@State,
+        City=@City,
+        Salary=@Salary
+    WHERE EmployeeId=@EmployeeId;
+END
+GO
+
+-- 6. Delete Employee
+CREATE PROCEDURE sp_DeleteEmployee
+    @EmployeeId INT
+AS
+BEGIN
+    DELETE FROM Employee
+    WHERE EmployeeId=@EmployeeId;
+END
+GO
